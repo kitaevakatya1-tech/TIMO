@@ -1,109 +1,3 @@
-Система анализа пользовательских предпочтений в кино
-
-Курсовой проект по дисциплине «Технологии и инструменты машинного обучения».
-Система прогнозирует рейтинг фильма для пользователя и формирует персонализированный топ-10 рекомендаций на основе датасета MovieLens.
-GitHub: github.com/kitaevakatya1-tech/TIMO
-Стек технологий
-
-Python 3.11+, pandas, scikit-learn — обработка данных и ML
-FastAPI + uvicorn — REST API для рекомендаций
-Streamlit — панель мониторинга метрик
-SQLite — хранение предсказаний и истории метрик
-Git — версионирование кода и конфигураций
-Установка
-
-Клонируйте репозиторий:
-bash
-   git clone https://github.com/kitaevakatya1-tech/TIMO.git
-   cd TIMO
-Создайте виртуальное окружение и установите зависимости:
-bash
-   python3 -m venv venv
-   source venv/bin/activate        # Linux / macOS
-   venv\Scripts\activate           # Windows
-   pip install -r requirements.txt
-Структура проекта
-
-TIMO/
-├── README.md                 # Инструкция по развёртыванию
-├── requirements.txt          # Зависимости проекта
-├── notebooks/
-│   └── TIMO.ipynb            # Основной ноутбук (EDA, обучение, эксперименты)
-├── src/
-│   ├── __init__.py
-│   ├── features.py           # Пайплайн подготовки признаков
-│   └── process_batch.py      # Сценарий обработки новой порции
-├── app/
-│   ├── api.py                # FastAPI REST API
-│   └── dashboard.py          # Streamlit панель мониторинга
-├── models/
-│   ├── model_v1.joblib       # Обученная модель + пайплайн
-│   └── model_v1.json         # Метаданные модели
-├── reports/
-│   └── experiments.csv       # История экспериментов
-└── data/
-    ├── raw/                  # Исходные данные (train_initial.csv, movies.csv)
-    └── incoming/             # Новые порции (batch_01.csv … batch_04.csv)
-Запуск
-
-1. Обучение модели
-
-Обучение и сохранение итоговой модели выполняется в ноутбуке notebooks/TIMO.ipynb.
-Артефакт сохраняется в models/model_v1.joblib, метаданные — в models/model_v1.json.
-2. Обработка новой порции данных
-
-bash
-python3 src/process_batch.py data/incoming/batch_01.csv
-Скрипт загружает модель, валидирует порцию, строит признаки, делает предсказания, рассчитывает метрики (RMSE, MAE, NDCG@10, Coverage@10) и сохраняет результаты в data/recsys.db.
-Повторный запуск на том же файле не создаёт дубликатов (идемпотентность через первичные ключи SQLite).
-3. Запуск REST API
-
-bash
-python3 -m uvicorn app.api:app --port 8000
-Документация API (Swagger UI): http://localhost:8000/docs
-Проверка работоспособности: http://localhost:8000/health
-Пример запроса:
-bash
-curl -X POST http://localhost:8000/recommend \
-  -H "Content-Type: application/json" \
-  -d '{"userId": 1, "k": 10}'
-4. Запуск панели мониторинга
-
-bash
-python3 -m streamlit run app/dashboard.py --server.port 8501
-Панель: http://localhost:8501
-Отображает текущие метрики, историю по порциям, предупреждения при нарушении порогов.
-Данные
-
-Проект использует датасет MovieLens 100K от GroupLens Research:
-ratings.csv — 100 836 оценок пользователей
-movies.csv — метаданные 9 742 фильмов
-Исходный набор разделён хронологически: первые 60% записей — обучающая выборка train_initial.csv, оставшиеся 40% — четыре последовательные порции batch_01.csv … batch_04.csv для имитации поступления новых данных.
-Требования к качеству данных
-
-userId, movieId — целые положительные числа, не NULL
-rating — значение в диапазоне [0.5; 5.0], кратно 0.5
-timestamp — корректная Unix-метка в историческом диапазоне
-Отсутствие точных дубликатов по составному ключу (userId, movieId)
-Нарушения фиксируются в отчёте; при доле ошибок > 0.1% порция отклоняется.
-Мониторинг и переобучение
-
-После обработки каждой порции рассчитываются:
-RMSE, MAE — точность прогнозирования рейтинга
-NDCG@10 — качество ранжирования топ-10
-Coverage@10 — разнообразие выдачи
-PSI ключевых признаков — стабильность распределений
-Триггеры переобучения:
-NDCG@10 < 0.70
-RMSE > 1.00
-PSI ключевого признака > 0.25
-Воспроизводимость
-
-Фиксированный random_state=42 во всех экспериментах
-Версии библиотек зафиксированы в requirements.txt
-Параметры модели и метрики сохранены в models/model_v1.json
-История экспериментов — в reports/experiments.csv# Система анализа пользовательских предпочтений в кино методами машинного обучения
-
 ## Описание проекта
 
 Проект представляет собой рекомендательную систему, предназначенную для анализа пользовательских предпочтений и формирования персональных рекомендаций фильмов на основе методов машинного обучения.
@@ -116,7 +10,7 @@ PSI ключевого признака > 0.25
 - панель мониторинга для контроля качества модели и динамики метрик.
 
 ## Технологический стек
-
+ы
 - **Python** — основной язык программирования.
 - **pandas, scikit-learn** — обработка данных и обучение моделей.
 - **SQLite** — хранение оценок, предсказаний и истории метрик.
@@ -133,19 +27,24 @@ TIMO/
 │   ├── api.py
 │   └── dashboard.py
 ├── src/
+│   ├── __init__.py
 │   ├── process_batch.py
-│   ├── retrain.py
-│   ├── features.py
-│   └── quality.py
+│   └── features.py
+├── notebooks/
+│   └── TIMO.ipynb
 ├── data/
 │   ├── raw/
+│   │   ├── train_initial.csv
+│   │   └── movies.csv
 │   ├── incoming/
-│   ├── processed/
+│   │   ├── batch_01.csv
+│   │   ├── batch_02.csv
+│   │   ├── batch_03.csv
+│   │   └── batch_04.csv
 │   └── recsys.db
 ├── models/
 │   ├── model_v1.joblib
-│   ├── model_v1.json
-│   └── current.json
+│   └── model_v1.json
 ├── reports/
 │   └── experiments.csv
 ├── requirements.txt
