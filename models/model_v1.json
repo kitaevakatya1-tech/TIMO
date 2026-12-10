@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "trained_at": "2026-12-10T02:30:50.080616",
+  "trained_at": "2026-12-11T01:51:49.557847",
   "data": "data/raw/train_initial.csv (60% хронологических данных MovieLens)",
   "algorithm": "GradientBoostingRegressor",
   "params": {
@@ -27,11 +27,11 @@
     "warm_start": false
   },
   "metrics": {
-    "rmse_train": 0.757,
-    "mae_train": 0.606,
+    "rmse_train": 0.893,
+    "mae_train": 0.696,
     "rmse_test": 0.932,
     "ndcg@10": 0.719,
-    "coverage@10": 0.032
+    "coverage@10": 0.03
   },
   "n_train_samples": 60501,
   "n_features": 28
